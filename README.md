@@ -39,3 +39,16 @@ Rust first; progressively adopt Atto as compiler and runtime support mature. Att
 ## Contributing
 
 Build instructions will be published when code exists. Use pull requests and identify AI model/flavor in AI-assisted commits and PR metadata. Do not claim production readiness without evidence.
+
+## Mandatory implementation gates
+
+- Define versioned contracts, explicit failure assumptions and compatibility before implementation.
+- Atto execution is fully AOT; no interpreter fallback. JIT is limited to optimization and instrumentation. Static and dynamic linking and dispatch are permitted.
+- Enforce deterministic reclamation, bounded memory and cancellation cleanup; qualify single-threaded and multithreaded execution where applicable.
+- Pin and review dependencies, use least-privilege CI, prohibit secret leakage and require reproducible negative tests.
+- Enforce the Python blacklist in CI, including tracked source and build dependencies; documentation alone is not enforcement.
+- Record AI model/flavor in commits and PR metadata. Require reviewed changes and explicit evidence before release.
+
+## OpenTelemetry contract
+
+Use the proposed shared [atto-telemetry.rs](https://github.com/atto-open-infra/atto-telemetry.rs) instrumentation API where applicable. Instrument deduplication hits, conflicting keys and retention pressure. Propagate bounded W3C trace context across asynchronous and remote operations; use span links for durable execution segments. Keep metric labels bounded, redact sensitive data, isolate tenants, and use bounded nonblocking buffers with explicit drop counters. Export via optional OTLP; collector failure must not compromise correctness. Durable security audit records are separate from best-effort telemetry. Qualify disabled instrumentation, exporter failure, overhead and resource bounds. Avoid dependency cycles and private dependencies.
