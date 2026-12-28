@@ -1,0 +1,20 @@
+name: Docs
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Docs sanity check
+        run: |
+          test -s README.md
+          if grep -rn -E '^(<<<<<<< |>>>>>>>)' --exclude-dir=.git .; then
+            echo "conflict markers found"
+            exit 1
+          fi
+          for f in $(find . -name '*.md' -not -path './.git/*'); do
+            test -s "$f" || { echo "empty markdown file: $f"; exit 1; }
+          done
+          echo "docs OK"
